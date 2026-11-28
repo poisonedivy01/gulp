@@ -14,6 +14,8 @@ playertotal = 0
 money = 100
 bet = 0
 topscore = 100
+yes = ['y', 'yes']
+no = ["n", "no"]
 
 def drawcard():
     global card
@@ -104,7 +106,7 @@ def bjdraw(x):
     return drawncard
 runs = 0
 def startgame():
-    global game, tens, jacks, queens, kings, dealer_aces, player_aces, dealertotal, playertotal, runs, money, topscore
+    global game, tens, jacks, queens, kings, dealer_aces, player_aces, dealertotal, playertotal, runs, money, topscore, yes, no, skip
     while game == True:
 
         tens = 4
@@ -115,23 +117,56 @@ def startgame():
         player_aces = 0
         dealertotal = 0
         playertotal = 0
+        allin = ['a', 'allin', 'all in', 'all']
 
         if runs == 0: 
             print("Welcome to Blackjack!")
+            skip = input("Would you like to skip bet confirmations? This will only be asked once. (y/n): ").lower()
+            if skip in yes:
+                skip = True
+            elif skip in no:
+                skip = False
+            else:
+                print("Unknown input given. Bet confirmation will not be skipped.")
+                skip = False
         print("")
         while True:
-            bet = (input(f"How much would you like to bet? ($1 - ${money}): ")).lower()
-            if bet == 'all in' or bet == 'a' or bet == 'all' or bet == 'allin':
-                bet = money
+            print("How much would you like to bet?")
+            print("(Please input your bet as $[bet] or 'all in' for all in bets. Failure in doing so will result in game termination.)")
+            protobet = (input(f"$1 - ${money}: ")).lower()
+            if protobet in allin:
+                protobet = money
             else:
-                bet = int(bet[1:(len(bet))])
-            if bet > money: 
+                protobet = int(protobet[1:(len(protobet))])
+            if protobet > money: 
+                print("")
                 print(f"Bet cannot exceed ${money}.")
-            elif bet == 0:
+                redobet = True
+            elif protobet == 0:
+                print("")
                 print("Bet cannot be $0.")
+                redobet = True
             else:
+                redobet = False
+            if skip == False and not redobet == True:
+                print("")
+                bet_confirm = input(f"You bet ${protobet}. Is that correct? (y/n): ").lower()
+                if bet_confirm in yes:
+                    bet = protobet
+                    print(f"You bet: ${bet}.")
+                    print("")
+                    break
+                elif bet_confirm in no:
+                    print("")
+                else:
+                    print("Unknown input given. Please give bet again.")
+                    print("")
+            elif skip == True and not redobet == True:
+                bet = protobet
                 print(f"You bet: ${bet}.")
                 break
+
+            
         print("The dealer draws a", (bjdraw('d')), f"for a total of {dealertotal}.")
         print("")
         print("You draw a", bjdraw('p'), "and a", bjdraw('p'), "totalling", str(playertotal) + ".")
